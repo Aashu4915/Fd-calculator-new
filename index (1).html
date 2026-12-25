@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SBI FD calculator</title>
+<meta name="claude:search" content="A fixed deposit calculator using SBI retail term deposit rates. Enter an amount and duration, choose regular, senior or super senior citizen, and see monthly payout, quarterly payout and cumulative maturity value.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef3f9;--card:#fff;--ink:#132238;--mute:#56657a;--line:#cbd6e4;--blue:#1b4f9c;--on:#fff;--tint:#e3eefc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1826;--card:#18253a;--ink:#e8eff9;--mute:#a3b3c9;--line:#31435f;--blue:#8ab8ff;--on:#0f1826;--tint:#21365a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1826;--card:#18253a;--ink:#e8eff9;--mute:#a3b3c9;--line:#31435f;--blue:#8ab8ff;--on:#0f1826;--tint:#21365a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 2px;color:var(--blue)}
+p{margin:4px 0;color:var(--mute);font-size:.85rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.row label{font-weight:400;font-size:.85rem;margin:0}
+button{cursor:pointer}
+button[aria-pressed="true"]{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:700}
+.rate{font-size:2rem;font-weight:700;color:var(--blue)}
+.out{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.out b{font-size:1.3rem;text-align:right;font-variant-numeric:tabular-nums}
+.out small{display:block;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+tr.on{background:var(--tint);font-weight:700}
+summary{cursor:pointer;font-weight:600}
+body{font-family:Mukta,system-ui,sans-serif;font-size:17px}
+h1,h2,.rate,.out b,summary{font-family:'Baloo 2',Mukta,sans-serif}
+header{background:#1b4f9c;color:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:8px}
+header h1{color:#fff;font-size:1.8rem;line-height:1.15}header p{color:#dbe9ff}
+header div{flex:1}header svg{width:40%;max-width:190px;flex:none}
+section{border-radius:16px;border-top:5px solid var(--blue)}
+input,select,button{border-width:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rate{background:var(--tint);border-radius:12px;text-align:center;padding:8px}
+.out{justify-content:flex-start}.out b{margin-left:auto}
+.out svg{width:40px;height:40px;flex:none;color:var(--blue)}
+#copy{background:var(--blue);color:var(--on);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>SBI FD calculator</h1><p>Deposits below ₹3 crore. Rates from 15 December 2026. Unofficial estimate.</p></div>
+<svg viewBox="0 0 160 120" role="img" aria-label="Bank building with rupee coins">
+<g fill="#fff"><path d="M10 40L60 10l50 30v8H10z"/><path d="M20 54h14v42H20zM53 54h14v42H53zM86 54h14v42H86zM10 100h100v12H10z"/></g>
+<g fill="#8ec5ff" stroke="#fff" stroke-width="3"><circle cx="128" cy="92" r="22"/><circle cx="136" cy="52" r="16"/></g>
+<g fill="#0d2f66" font-family="sans-serif" font-weight="700" text-anchor="middle"><text x="128" y="101" font-size="26">₹</text><text x="136" y="59" font-size="20">₹</text></g>
+</svg>
+</header>
+
+<section>
+<label for="amt">Deposit amount (₹)</label>
+<input id="amt" inputmode="numeric" value="1,00,000">
+<label for="cat">Customer type</label>
+<select id="cat">
+<option value="0">Regular</option>
+<option value="1">Senior citizen (60 years and above)</option>
+<option value="2">Super senior citizen (80 years and above)</option>
+</select>
+<label>Scheme</label>
+<div class="row">
+<button data-s="0" aria-pressed="true">Any duration</button>
+<button data-s="444" aria-pressed="false">444 days</button>
+<button data-s="777" aria-pressed="false">777 days</button>
+</div>
+<div id="dur">
+<label>Duration</label>
+<div class="row">
+<label>Years<input id="y" type="number" min="0" max="10" value="1"></label>
+<label>Months<input id="m" type="number" min="0" value="0"></label>
+<label>Days<input id="d" type="number" min="0" value="0"></label>
+</div>
+</div>
+<label for="start">Deposit date</label>
+<input id="start" type="date">
+</section>
+
+<section aria-live="polite">
+<p id="msg"></p>
+<div id="res">
+<div class="rate" id="rate"></div>
+<p id="info"></p>
+<div class="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5"/></svg><span>Monthly payout<small>interest every month</small></span><b id="mon"></b></div>
+<div class="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg><span>Quarterly payout<small>interest every 3 months</small></span><b id="qtr"></b></div>
+<div class="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21v-6h4v6M10 21v-10h4v10M16 21V5h4v16M2 21h20"/></svg><span>Cumulative<small id="int"></small></span><b id="mat"></b></div>
+<button id="copy">Copy details for customer</button>
+</div>
+</section>
+
+<section id="tds" aria-live="polite">
+<h2 style="font-size:1.15rem;margin:0;color:var(--blue)">TDS estimate</h2>
+<label for="mode">Interest option</label>
+<select id="mode"><option value="c">Cumulative</option><option value="3">Quarterly payout</option><option value="1">Monthly payout</option></select>
+<label for="other">Other SBI deposit interest per year (₹)</label>
+<input id="other" inputmode="numeric" value="0">
+<label for="pan">PAN given to bank?</label>
+<select id="pan"><option value="1">Yes</option><option value="0">No</option></select>
+<label for="inc">Total yearly income other than interest (₹)</label>
+<input id="inc" inputmode="numeric" value="0">
+<label for="src">Type of that income</label>
+<select id="src"><option value="1">Salary or pension</option><option value="0">Business, rent or other</option></select>
+<label for="reg">Tax regime</label>
+<select id="reg"><option value="n">New regime</option><option value="o">Old regime</option></select>
+<p>For the old regime, enter income after deductions such as 80C. Do not include capital gains.</p>
+<table><thead><tr><th>Tax year</th><th>Interest</th><th>TDS</th><th>With 121</th></tr></thead><tbody id="tt"></tbody></table>
+<div class="out"><span>TDS saved by Form 121</span><b id="save"></b></div>
+<p id="elig"></p>
+</section>
+
+<section><details><summary>Form 121 rules</summary>
+<p>Form 121 replaces Forms 15G and 15H from 1 April 2026.</p>
+<p>• Only resident individuals, HUFs and certain other non-company, non-firm entities can give it.</p>
+<p>• Tax on the estimated total income for the year must be nil. In the new regime this is usually income up to ₹12 lakh (₹12.75 lakh with salary or pension).</p>
+<p>• Below 60: the interest and other income declared must also be within the basic exemption limit (₹4 lakh new regime, ₹2.5 lakh old).</p>
+<p>• 60 or above at any time in the tax year: only the nil tax condition applies.</p>
+<p>• PAN is compulsory.</p>
+<p>• Give a fresh form every tax year, to each bank, preferably in April or when opening the deposit, before interest is credited.</p>
+<p>• A false declaration can lead to prosecution. Form 121 stops TDS only; it does not make the interest tax free.</p>
+</details></section>
+
+<section><details><summary>Full rate chart</summary>
+<table><thead><tr><th>Term</th><th>Regular</th><th>Senior</th><th>Super</th></tr></thead><tbody id="tb"></tbody></table>
+</details></section>
+
+<section>
+<p>Payout and maturity figures are before TDS. TDS is 10% (20% without PAN) when SBI interest in a tax year is above ₹50,000, or ₹1,00,000 for seniors. The final figure in the bank system may differ slightly due to rounding and day count.</p>
+<p>Monthly payout is paid at a discounted rate. Terms under 180 days earn simple interest. Senior rates are for resident Indians; the 5 to 10 year senior rate includes SBI We-care.</p>
+</section>
+</main>
+<script>
+// To change rates, edit here: [term, regular, senior]. Super senior = senior + 0.10
+const R=[["7 to 45 days",3.05,3.55],["46 to 90 days",5.00,5.50],["91 to 179 days",5.20,5.70],["180 to 210 days",5.65,6.15],["211 days to under 1 year",5.90,6.40],["1 to under 2 years",6.50,7.00],["2 to under 3 years",6.65,7.15],["3 to under 5 years",6.30,6.80],["5 to 10 years",6.05,7.05],["444 days (Amrit Vrishti)",6.60,7.10],["777 days (Sapta Nidhi)",6.75,7.25]];
+const $=id=>document.getElementById(id);
+let scheme=0,text="";
+const rateOf=(i,c)=>c==0?R[i][1]:c==1?R[i][2]:+(R[i][2]+0.1).toFixed(2);
+function addM(dt,n){const x=new Date(dt.getFullYear(),dt.getMonth()+n,1);x.setDate(Math.min(dt.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x}
+function addD(dt,n){const x=new Date(dt);x.setDate(x.getDate()+n);return x}
+const days=(a,b)=>Math.round((b-a)/864e5);
+const rs=(v,p=0)=>"₹"+v.toLocaleString("en-IN",{minimumFractionDigits:p,maximumFractionDigits:p});
+const dmy=x=>x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+
+function calc(){
+  $("dur").hidden=scheme!=0;
+  const P=Number($("amt").value.replace(/[,\s₹]/g,""));
+  const c=+$("cat").value;
+  const s=new Date($("start").value+"T00:00");
+  const num=id=>Math.max(0,Math.floor(+$(id).value||0));
+  let end=scheme?addD(s,scheme):addD(addM(s,num("y")*12+num("m")),num("d"));
+  const n=days(s,end);
+  let err="";
+  if(!(P>=1000))err="Enter an amount of ₹1,000 or more.";
+  else if(P>=3e7)err="₹3 crore and above is a bulk deposit with different rates.";
+  else if(isNaN(n))err="Select the deposit date and duration.";
+  else if(n<7||end>addM(s,120))err="Duration must be from 7 days to 10 years.";
+  $("res").hidden=!!err;$("tds").hidden=!!err;
+  $("msg").textContent=err;
+  let i;
+  if(n==444)i=9;else if(n==777)i=10;
+  else if(end>=addM(s,60))i=8;else if(end>=addM(s,36))i=7;
+  else if(end>=addM(s,24))i=6;else if(end>=addM(s,12))i=5;
+  else i=n>=211?4:n>=180?3:n>=91?2:n>=46?1:0;
+  $("tb").innerHTML=R.map((x,k)=>`<tr class="${!err&&k==i?"on":""}"><td>${x[0]}</td>${[0,1,2].map(j=>`<td>${rateOf(k,j).toFixed(2)}%</td>`).join("")}</tr>`).join("");
+  if(err)return;
+  const r=rateOf(i,c);
+  let A;
+  if(n<180)A=P*(1+r*n/36500);
+  else{
+    let q=0;while(addM(s,3*(q+1))<=end)q++;
+    A=P*Math.pow(1+r/400,q)*(1+r*days(addM(s,3*q),end)/36500);
+  }
+  A=Math.round(A);
+  const mon=end>=addM(s,1)?rs(P*r/(1200+r),2):"Not available";
+  const qtr=end>=addM(s,3)?rs(P*r/400,2):"Not available";
+  $("rate").textContent=r.toFixed(2)+"% a year";
+  $("info").textContent=`${R[i][0]} · ${n} days · matures ${dmy(end)}`;
+  $("mon").textContent=mon;$("qtr").textContent=qtr;$("mat").textContent=rs(A);
+  $("int").textContent="Total interest "+rs(A-P);
+  text=`SBI Fixed Deposit (estimate)\nAmount: ${rs(P)}\nCustomer: ${$("cat").selectedOptions[0].text}\nRate: ${r.toFixed(2)}% a year\nPeriod: ${n} days (${dmy(s)} to ${dmy(end)})\nMonthly payout: ${mon}\nQuarterly payout: ${qtr}\nCumulative maturity: ${rs(A)} (interest ${rs(A-P)})\nBefore TDS. Rates may change.`;
+
+  // TDS by tax year (April to March)
+  const val=x=>{if(n<180)return P*(1+r*days(s,x)/36500);let q=0;while(addM(s,3*(q+1))<=x)q++;return P*Math.pow(1+r/400,q)*(1+r*days(addM(s,3*q),x)/36500)};
+  const mode=$("mode").value;
+  const yearly=mode=="1"?12*P*r/(1200+r):P*r/100;
+  const other=Number($("other").value.replace(/[,\s₹]/g,""))||0;
+  const limit=c==0?50000:100000,pan=$("pan").value=="1";
+  const old=$("reg").value=="o";
+  const inc=Number($("inc").value.replace(/[,\s₹]/g,""))||0;
+  const net=inc-($("src").value=="1"?Math.min(inc,old?50000:75000):0);
+  let a=s,rows=[],total=0,saved=0,why="";
+  while(a<end){
+    const y=a.getFullYear()+(a.getMonth()>=3?1:0);
+    let b=new Date(y,3,1);if(b>end)b=end;
+    const I=mode=="c"?val(b)-val(a):yearly*days(a,b)/365;
+    const tax=I+other>limit?Math.round(I*(pan?0.10:0.20)):0;
+    let no="";
+    if(!pan)no="Form 121 is not valid without PAN.";
+    else if(net+I+other>(old?500000:1200000))no="Total income is above the nil tax limit, so Form 121 cannot be given.";
+    else if(c==0&&I+other>(old?250000:400000))no="Below 60 with interest above the basic exemption limit cannot give Form 121.";
+    if(tax&&no)why=no;else if(!no)saved+=tax;
+    rows.push([`${y-1}-${String(y).slice(2)}`,I,tax,no?tax:0]);total+=tax;a=b;
+  }
+  $("tt").innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${rs(Math.round(x[1]))}</td><td>${rs(x[2])}</td><td>${rs(x[3])}</td></tr>`).join("");
+  $("save").textContent=rs(saved);
+  $("elig").textContent=!total?"No TDS expected, as interest is within the limit.":!why?"Eligible on these details. Submit a fresh Form 121 each tax year.":saved?"Eligible only for some tax years. "+why:why;
+  text+=`\nEstimated TDS (${$("mode").selectedOptions[0].text}): ${rs(total)}; with Form 121: ${rs(total-saved)}`;
+}
+const t=new Date();
+$("start").value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{scheme=+b.dataset.s;document.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));calc()});
+document.addEventListener("input",calc);
+$("amt").onblur=()=>{const v=Number($("amt").value.replace(/[,\s₹]/g,""));if(v)$("amt").value=v.toLocaleString("en-IN")};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Copy blocked. Take a screenshot instead"}setTimeout(()=>$("copy").textContent="Copy details for customer",2000)};
+calc();
+</script>
+</body>
+</html>
